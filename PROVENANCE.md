@@ -10,7 +10,7 @@
 | :--- | :--- |
 | **Bölüm Slug** | `il-grande-uccello` (`Uzun #6` · *Somut İnşa #2* · AERTAS 2.0 İlk Tam Üretim) |
 | **Kanal** | Yörüngemdekiler (`@aertas` · `UCWQ7GUuSj1Ct_mLfS5C1R9w`) |
-| **Belge Durumu** | **`v2.0` Faz 8 Yerel Paket Hazır (`2026-12-28`)** — Faz 1–7B (`audit-faz-7b.md` `PASS`, `0/0/0`) + Faz 8 yerel yayın paketi (3'lü A/B kapak `cover-a/b/c.jpg`, akustik hizalı TR/EN `.srt`, `aertas.com/seyir/il-grande-uccello/` `noindex`, `experiments/1505/` kodeks arşivi, `github-release/` açık kaynak paketi & 1505 PDF arşivi, YouTube metadata & Studio kontrol listesi) tamamlandı; Ahmet final onayı bekleniyor |
+| **Belge Durumu** | **`v2.2` Temiz Ön-Yayın & Arşiv Tamamlandı (`2026-12-28`)** — `audit-faz-8-v2.md` **`PASS` (`0/0/0`)** + v2.1/v2.2 cerrahi revize (`0` dış kredi · `0` fotogerçekçi YZ klip · gerçek Wikimedia Commons anıt/plaket `Sailko CC BY 3.0`, 2002 `Steve Roberts & Judy Leden` künyesi, stilize NB3 illüstrasyonlar, Component-Asset 3D planör/prop geçişleri ve `00:03` ses netliği) · Canlı `aertas.com`, GitHub (`https://github.com/aertas/leonardo-il-grande-uccello-1505`), YouTube `unlisted` (**`--synthetic-media no`**: Ana `https://youtu.be/M48irrOf2s0` + Köprü Short #6 `https://youtu.be/5GsGk8x6ofA`, TR/EN `.srt` & EN lokalizasyon) ve Windows Arşiv Kasası (`published/il-grande-uccello/`) tamamlandı |
 | **Hedef Yayın** | `2027-01-01 20:00 TR` |
 | **Bağlı Dosyalar** | `ADR.md`, `sources/verified-facts.md`, `sources/physics-spec.md`, `COST_LOG.md` |
 | **Açık Kaynak Kapsamı (`ADR-012`)** | Blender 4.5 Python inşa scriptleri, `.glb` modelleri, Three.js fizik simülatörü kaynak kodu ve bu doğrulama kütüğü yayınla birlikte kamuya açık paylaşılır |
@@ -64,6 +64,7 @@
 | ***Paris El Yazması B*** (`Ms. 2173` · `f. 74v–75r` göl/tulum & `f. 88v` 200 *libbre*) | Internet Archive (Charles Ravaisson-Mollien, 1883, Cilt 2: *Manuscrits B et D*) | Tam Tıpkıbasım, Çeviriyazı & **Ücretsiz PDF / EPUB** | **Public Domain** (1883) | https://archive.org/details/lesmanuscritsdel02lo |
 | ***Paris El Yazması B*** (yaprak taramaları & kütüphane portalı) | Wikimedia Commons & Bibliothèque de l'Institut de France | Dijital Arşiv & Taramalar | **Public Domain** (`PD-Art`) / Kurumsal Açık Erişim | https://commons.wikimedia.org/wiki/Category:Paris_Manuscript_B · https://www.bibliotheque-institutdefrance.fr/ |
 | **UTIAS *Snowbird* (2010) Arşiv Fotoğrafı** | Wikimedia Commons (Fotoğrafçı: Ahunt) | Yüksek Çözünürlüklü JPG | **CC0 1.0 Universal** | https://commons.wikimedia.org/wiki/File:UTIAS_Snowbird_ornithopter_1198.JPG |
+| **Monte Ceceri Anıtı & Tommaso Masini Plaketi (`v2.1`)** | Wikimedia Commons (Fotoğrafçı: Sailko) | Yüksek Çözünürlüklü JPG (`3648×2736`, `2168×1580`) | **CC BY 3.0** (ekran + açıklama atıflı) | https://commons.wikimedia.org/wiki/File:Montececeri,_monumento_a_leonardo_da_vinci.JPG · https://commons.wikimedia.org/wiki/File:Via_di_peretola_43,_targa_tommaso_masini,.JPG |
 
 ---
 
@@ -180,16 +181,17 @@
 | **`v2` Faz 7B Master Videolar (`renders/master.mp4` & `short-06/renders/short-06-master.mp4`)** | HyperFrames `0.10.68` (`BeginFrame`) + GSAP + `stage-fk.js` (`sanitizeState`) + `batwing-wipe.js` + FFmpeg lossless `-c:v copy` loudness hizası (`-15.0` / `-14.0 LUFS`) | Özgün üretim (AERTAS · `0` ek kredi) | Hayır | **Tamamlandı (`audit-faz-7b.md` `PASS`, `0/0/0`)** · Ana `11:38.0` (`1920×1080@30fps`, `bf=0`, `-15.0 LUFS`, `0` overlap) + Short #6 `49.97s` (`1080×1920@30fps`, `bf=0`, `-14.0 LUFS`, `0.85s` loop); `ADR-013` *"Temsilî Canlandırma"* etiketi `clip-05` (`scene-10`) ve `clip-06` (`scene-13`) üzerine eklendi |
 | Tipografi (`Space Grotesk`, `Inter`, `JetBrains Mono`) | `brand/` yerel font kiti | SIL OFL 1.1 | Hayır | Açık kaynak ticari kullanım |
 
-### 6.5 `v2` Faz 8 — YouTube `AI Use` / `--synthetic-media` / `C2PA` Karar Matrisi *(Faz 8 Kilitlendi: `--synthetic-media yes`)*
+### 6.5 `v2.1` Faz 8 — YouTube `AI Use` / `--synthetic-media` / `C2PA` Karar Matrisi *(v2.1 Revize Sonrası Kilitlendi: `--synthetic-media no`)*
 
-> **`KANAL.md` §4.2, `ADR-013` & `SERVICES.md` §3.2 Kuralı:** Senaryo, stilize 2D/3D animasyon, Blueprint, `yt/stage` raptiyeli kukla sahneleri ve içerik üreticisinin kendi ses klonu (`Ahmet Orj`) `--synthetic-media` beyanından **muaftır**. Faz 5'te üretilen `8` adet `HF` klibinin yüksek çözünürlüklü kare bazlı incelemesi sonucunda özellikle **`clip-06-replica-test-2002.mp4`** (gerçek 2002 arşiv/belgesel çekimi sanılabilecek fotogerçekçi insanlı saha testi canlandırması), **`clip-05-zoroastro-plaque-1506.mp4`** (gerçek duvar belgesel çekimi görünümündeki özgün 1506 plaketi) ve **`clip-07-carbon-2026-glide.mp4`** (fotogerçekçi hava çekimi süzülüşü) gerçekçi canlandırma eşiğini aştığından **Faz 8 yüklemesinde `--synthetic-media yes` önerilir** ve Faz 7B kurgusunda Clip 05 & Clip 06 üzerine ince *"Temsilî Canlandırma"* köşe etiketi eklenmesi planlanır.
+> **`KANAL.md` §4.2, `ADR-013`, `VISUAL_GUIDE.md` §5.9 (Sıfır Fotogerçekçi YZ Canlandırma Kuralı):** Ahmet'in `2026-12-28` final kalite kararıyla `scene-10` (`clip-05` sahte plaket → gerçek Wikimedia Commons CC BY 3.0 Sailko Monte Ceceri anıtı & Tommaso Masini plaketi fotoğrafları), `scene-13` (`clip-06` fotogerçekçi 2002 klibi → stilize suluboya/mürekkep editoryal illüstrasyon) ve `scene-17` (`clip-07` hava çekimi → stilize grafik-roman/suluboya illüstrasyon) değiştirilmiştir. Videonun tamamında gerçek olay/kişi/arşiv kaydı sanılabilecek **0 fotogerçekçi YZ klibi** kaldığından hem Ana Bölüm hem Köprü Short #6 **`--synthetic-media no`** ile muaf konumda yayınlanır; açıklama altında şeffaflık notu korunur.
 
-| Sahne / Öğe Kategorisi | Stil / Kaynak | Fotogerçekçi Gerçek Olay / Kişi Canlandırması mı? | `AI Use` (`--synthetic-media`) Etkisi | Faz 5 / 8 Durumu |
+| Sahne / Öğe Kategorisi | Stil / Kaynak | Fotogerçekçi Gerçek Olay / Kişi Canlandırması mı? | `AI Use` (`--synthetic-media`) Etkisi | v2.1 Durumu |
 | :--- | :--- | :---: | :--- | :---: |
 | Senaryo, Ar-Ge, `Ahmet Orj` seslendirme, `yt/stage` kukla/parallax, Blender 3D & simülatör | Stilize 2D/2.5D/3D + kendi sesi | Hayır | Muaf | ☑ (Muaf) |
-| `clip-01` (şafak), `clip-02` (atölye), `clip-03` (keten çatlak), `clip-04` (göl), `clip-08` (defter) | HF `1080p` sinematik atmosfer / makro (insan yok) | Düşük–Orta (atmosfer B-roll) | Tek başına düşük risk | ☑ (İncelendi) |
-| **`clip-06-replica-test-2002.mp4`**, **`clip-05-zoroastro-plaque-1506.mp4`**, **`clip-07-carbon-2026-glide.mp4`** | HF `1080p` gerçekçi saha testi / plaket / hava çekimi canlandırması | **Evet** *(izleyici gerçek 2002 arşiv / belgesel çekimi sanabilir)* | **`--synthetic-media yes` tetikleyicisi** *(+ Faz 7B "Temsilî Canlandırma" etiketi)* | ☑ (İncelendi) |
-| **Nihai YouTube `--synthetic-media` Bayrağı** | — | — | **Kilitli: `yes` (`ADR-013` güvenli beyan · Ana bölüm & Short #6 yükleme komutlarında `--synthetic-media yes` uygulanır; `clip-05` ve `clip-06` içi `"Temsilî Canlandırma"` etiketi mevcut)** | **`KİLİTLİ: YES`** |
+| `clip-01` (şafak), `clip-02` (atölye), `clip-03` (keten çatlak), `clip-04` (göl), `clip-08` (defter) | Atmosfer B-roll / makro (insan yok, 1505 kurgu) | Hayır | Muaf | ☑ (Muaf) |
+| **`scene-10` (Monte Ceceri Anıtı & Masini Plaketi)** | Gerçek Wikimedia Commons fotoğrafları (Sailko, CC BY 3.0) | Hayır (gerçek arşiv fotoğrafı) | Muaf | ☑ (Gerçek Arşiv) |
+| **`scene-13` (2002 Testi) & `scene-17` (2026 Süzülüş)** | Stilize suluboya/mürekkep editoryal illüstrasyonlar (`v2.1`) | Hayır (açıkça stilize illüstrasyon) | Muaf | ☑ (Stilize İllüstrasyon) |
+| **Nihai YouTube `--synthetic-media` Bayrağı** | — | — | **Kilitli: `no` (Ana bölüm & Short #6 — sıfır fotogerçekçi YZ canlandırma)** | **`KİLİTLİ: NO`** |
 
 ### 6.6 `v2` Faz 8 — Paketleme, 3'lü A/B Kapak, Altyazı, Seyir #06 & Açık Kaynak Paketi *(Tamamlandı · `0` Ücretli Kredi)*
 | Çıktı / Paket | Araç / Yöntem | Lisans / Uyumluluk | Not |
