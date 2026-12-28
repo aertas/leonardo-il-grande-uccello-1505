@@ -1,0 +1,32 @@
+# Forged Wrought-Iron Articulated Wing-Knuckle Clevis Hinge (1487 / 1505)
+# Fits 68 mm spruce spar (radius 0.034 m). Origin at hinge pivot center.
+units("m")
+
+# Inboard spar collar + solid forged socket bulkhead + double clevis ears (-X side)
+_collar_in = pipe(0.041, 0.033, 0.14, segs=24) | rot(0, 90, 0) | move(-0.11, 0, 0)
+_plug_in   = cyl(0.036, 0.042, segs=24) | rot(0, 90, 0) | move(-0.061, 0, 0)
+_ear_top   = box(0.11, 0.068, 0.012) | move(-0.025, 0,  0.022)
+_ear_bot   = box(0.11, 0.068, 0.012) | move(-0.025, 0, -0.022)
+_ear_cap_t = cyl(0.034, 0.012, segs=20) | move(0.030, 0,  0.022)
+_ear_cap_b = cyl(0.034, 0.012, segs=20) | move(0.030, 0, -0.022)
+_pin_hole  = cyl(0.0125, 0.12, segs=18) | move(0.030, 0, 0)
+
+inboard_clevis = (_collar_in | add(_plug_in) | add(_ear_top) | add(_ear_bot) | add(_ear_cap_t) | add(_ear_cap_b))
+  | cut(_pin_hole)
+  | mat("MAT_Metal_WroughtIron", color=(0.14, 0.13, 0.13), metallic=0.82, roughness=0.58)
+
+# Outboard spar collar + solid forged socket bulkhead + central tang (+X side)
+_collar_out = pipe(0.041, 0.033, 0.14, segs=24) | rot(0, 90, 0) | move(0.17, 0, 0)
+_plug_out   = cyl(0.036, 0.034, segs=24) | rot(0, 90, 0) | move(0.117, 0, 0)
+_tang_body  = box(0.10, 0.062, 0.024) | move(0.080, 0, 0)
+_tang_end   = cyl(0.031, 0.024, segs=20) | move(0.030, 0, 0)
+
+outboard_tang = (_collar_out | add(_plug_out) | add(_tang_body) | add(_tang_end))
+  | cut(_pin_hole)
+  | mat("MAT_Metal_WroughtIron", color=(0.14, 0.13, 0.13), metallic=0.82, roughness=0.58)
+
+# Vertical forged hinge pin + brass washer rings
+hinge_pin = cyl(0.012, 0.092, segs=18) | move(0.030, 0, 0)
+  | add(cyl(0.019, 0.010, segs=18), at=(0.030, 0,  0.044))
+  | add(cyl(0.019, 0.010, segs=18), at=(0.030, 0, -0.044))
+  | mat("MAT_Metal_AgedBrass", color=(0.68, 0.52, 0.22), metallic=0.88, roughness=0.38)

@@ -1,0 +1,33 @@
+# Modern 2026 CNC Anodized Aluminum Dorsal Kingpost Mast Saddle & Spar Clamp
+# Seats flush on the flat NACA 4412 dorsal wing crest (z = 0.0 = wing upper surface).
+# Internal structural spar tang extends downward (z = -0.045..0.0) inside wing root rib.
+# Origin at dorsal saddle base center.
+units("m")
+
+# Contoured CNC dorsal saddle plate (sits cleanly on top of wing crest, z = 0..0.016)
+_saddle_base = box(0.16, 0.22, 0.016, z0=0.0)
+  | bevel(vertical, 0.028, segs=3)
+  | bevel(top_rim, 0.004, segs=2)
+
+# Internal concealed structural root-spar tenon (nested inside NACA 4412 root spar, z = -0.042..0.004)
+_spar_tenon = box(0.072, 0.14, 0.046) | move(0, 0, -0.019)
+
+# Raised reinforcement collar & vertical CNC kingpost mast socket boss (accepts 38 mm OD mast base)
+_boss_collar = cyl(0.036, 0.020, segs=24, z0=0.014) | move(0, -0.015, 0)
+_mast_socket = pipe(0.026, 0.0195, 0.110, segs=24) | move(0, -0.015, 0.070)
+
+hub_body = (_saddle_base | add(_spar_tenon) | add(_boss_collar) | add(_mast_socket))
+  | mat("MAT_Metal_AnodizedAlu", color=(0.18, 0.22, 0.28), metallic=0.88, roughness=0.26)
+
+# 6 Aerospace Titanium Hex-Cap Clamp Bolts seated flush atop the saddle (ZERO bottom protrusion!)
+_bolt_head = cyl(0.0085, 0.009, segs=6, z0=0.015)
+_bolt_wash = cyl(0.0115, 0.003, segs=16, z0=0.014)
+_bolt = _bolt_head | add(_bolt_wash)
+
+bolts = (_bolt | move(-0.052,  0.072, 0))
+  | add(_bolt, at=( 0.052,  0.072, 0))
+  | add(_bolt, at=(-0.052, -0.072, 0))
+  | add(_bolt, at=( 0.052, -0.072, 0))
+  | add(_bolt, at=(-0.052,  0.000, 0))
+  | add(_bolt, at=( 0.052,  0.000, 0))
+  | mat("MAT_Metal_Titanium", color=(0.74, 0.76, 0.80), metallic=0.92, roughness=0.20)

@@ -1,0 +1,35 @@
+# Renaissance Wooden Block Pulley with Wrought-Iron Clevis (Leonardo 1487 / 1505)
+# Z-up, units in meters, origin at sheave axle center.
+units("m")
+
+# Grooved hardwood sheave (diameter 0.11 m, width 0.034 m; deep wide V-groove seats 12-17 mm hemp ropes cleanly)
+sheave = revolve([
+    (0.011, -0.017),
+    (0.055, -0.017),
+    (0.055, -0.014),
+    (0.039, -0.0085),
+    (0.039,  0.0085),
+    (0.055,  0.014),
+    (0.055,  0.017),
+    (0.011,  0.017),
+    (0.011, -0.017),
+], segs=24)
+  | rot(90, 0, 0)
+  | mat("MAT_Wood_Pulley_Hardwood", color=(0.40, 0.24, 0.12), metallic=0.0, roughness=0.68)
+
+# Forged wrought-iron strap cheeks + arched crown + mounting eye
+_cheek_l = box(0.044, 0.008, 0.132) | move(0, -0.024, 0.028)
+_cheek_r = box(0.044, 0.008, 0.132) | move(0,  0.024, 0.028)
+_crown   = box(0.044, 0.056, 0.014) | move(0,  0.0,   0.090)
+_eye_ring = torus(0.018, 0.0055, segs=20, rings=10) | rot(90, 0, 0) | move(0, 0, 0.112)
+_axle_cut = cyl(0.0105, 0.080, segs=18, axis=y)
+
+iron_strap = (_cheek_l | add(_cheek_r) | add(_crown) | add(_eye_ring))
+  | cut(_axle_cut)
+  | mat("MAT_Metal_WroughtIron", color=(0.14, 0.13, 0.13), metallic=0.82, roughness=0.58)
+
+# Iron axle pin with forged end caps
+axle_pin = cyl(0.010, 0.068, segs=18, axis=y)
+  | add(cyl(0.014, 0.007, segs=18, axis=y), at=(0, -0.034, 0))
+  | add(cyl(0.014, 0.007, segs=18, axis=y), at=(0,  0.034, 0))
+  | mat("MAT_Metal_WroughtIron", color=(0.14, 0.13, 0.13), metallic=0.82, roughness=0.58)

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0c1a" />
+    <title>1505 // Il Grande Uccello — İnteraktif Uçuş Fiziği Simülatörü | aertas.com</title>
+    <meta
+      name="description"
+      content="Leonardo da Vinci'nin 1505 Il Grande Uccello uçuş makinesi: Blender 4.5 + Sculta 3D modelleri ve deterministik 3-DOF RK4 aerodinamik fizik motoruyla Monte Ceceri rüzgâr tüneli deneyi."
+    />
+    <link rel="canonical" href="https://aertas.com/experiments/1505/" />
+    <link rel="icon" href="../../emblem/icons/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aertas.com/experiments/1505/" />
+    <meta property="og:title" content="1505 // Il Grande Uccello — İnteraktif Fizik & Hava Simülatörü" />
+    <meta
+      property="og:description"
+      content="1487 Ornitopter, 1505 Il Grande Uccello, Zoroastro 1506 Efsanesi, 2002 Kalibrasyon ve Modern Karbon 2026 varyantlarını Monte Ceceri yamacında gerçek fizikle test edin."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="Il Grande Uccello 3D Fizik Simülasyonu"></canvas>
+
+    <!-- Üst Bar: AERTAS Marka + 6 Preset + Parşömen/Blueprint Tema -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <a class="brand-badge" href="https://aertas.com/" target="_blank" rel="noopener" title="aertas.com">
+          <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 128" role="img" aria-label="AERTAS">
+            <g transform="translate(-16 -16) scale(1.25)" fill-rule="evenodd">
+              <path fill="#b1abe1" d="M33.846875 80.55625L64 20.25L82.04875 56.3475C78.155 59.215625 73.7575 62.175625 69.156875 65.0975L64 54.145L54.984375 73.291875C48.650625 76.52375 42.853125 78.83375 38.09875 79.916875C36.554375 80.268125 35.13 80.48875 33.846875 80.55625Z"/>
+              <path fill="#b1abe1" d="M89.285625 70.82125L107.75 107.75H89.240625L76.148125 79.945625C80.9375 77.050625 85.353125 73.964375 89.285625 70.82125Z"/>
+              <path fill="#b1abe1" d="M45.65125 93.113125L38.759375 107.75H20.25L27.12875 93.991875C29.1675 94.570625 31.558125 94.844375 34.254375 94.785625C37.601875 94.71375 41.453125 94.15 45.65125 93.113125Z"/>
+              <path fill="#5b5ce6" d="M94.151875 63.79C88.098125 69.533125 80.175 75.344375 71.10125 80.408125C47.8575 93.376875 25.805 96.555 21.885625 87.49875C18.765625 80.289375 28.073125 67.48625 43.72625 56.02125L42.941875 57.59C29.625 67.341875 22.86 76.529375 27.243125 80.866875C32.48 86.048125 49.595 79.85625 68.34 68.135625C75.30625 63.780625 81.909375 59.29125 87.189375 55.1025V55.108125C87.189375 59.353125 90.170625 62.9075 94.151875 63.789375Z"/>
+              <path fill="#5b5ce6" d="M96.540625 46.22875C99.041875 43.00625 99.77375 40.32875 97.969375 38.543125C95.004375 35.609375 86.485 36.510625 76.249375 39.971875L75.7875 39.048125C91.079375 33.801875 103.29375 33.9825 106.114375 40.500625C107.374375 43.411875 106.608125 47.235625 104.214375 51.515C102.891875 48.5275 99.971875 46.40375 96.540625 46.22875Z"/>
+              <path fill="#f5c400" d="M102.44 55.1227437C102.44 58.6426581 99.5865456 61.4961125 96.0666313 61.4961125C92.5467169 61.4961125 89.6932625 58.6426581 89.6932625 55.1227437C89.6932625 51.6028294 92.5467169 48.749375 96.0666313 48.749375C99.5865456 48.749375 102.44 51.6028294 102.44 55.1227437Z"/>
+            </g>
+            <g transform="translate(158 22) scale(1.3125)" fill-rule="evenodd">
+              <path fill="#f6f5ff" d="M0 64L28 0H42L70 64H54L48.75 51H21.25L16 64ZM26 39H44L35 17Z"/>
+              <path fill="#f6f5ff" d="M81 0H134V13H96V25H129V38H96V51H134V64H81Z"/>
+              <path fill="#f6f5ff" d="M149 64V0H194L207 13V33L196 44L211 64H193L179 45H164V64ZM164 13V32H188L192 28V17L188 13Z"/>
+              <path fill="#f6f5ff" d="M219 0H279V14H257V64H241V14H219Z"/>
+              <path fill="#f6f5ff" d="M278 64L306 0H320L348 64H332L326.75 51H299.25L294 64ZM304 39H322L313 17Z"/>
+              <path fill="#f6f5ff" d="M359 11L370 0H415V13H377L374 16V22L377 25H405L416 36V53L405 64H359V51H398L401 48V41L398 38H370L359 27Z"/>
+            </g>
+          </svg>
+          <span class="brand-sep"></span>
+          <span class="mono brand-exp">EXP · 1505</span>
+        </a>
+
+        <div class="title-chip">
+          <h1>IL GRANDE UCCELLO</h1>
+          <p class="mono">MONTE CECERI · 3-DOF RK4 (dt=1/120s)</p>
+        </div>
+
+        <button id="btn-theme" class="theme-toggle-btn mobile-only" type="button">MOD · PARŞÖMEN</button>
+      </div>
+
+      <nav class="preset-strip" aria-label="Senaryo Presetleri">
+        <button class="preset-btn" data-preset="ornithopter_1487" type="button">1487 Ornitopter</button>
+        <button class="preset-btn active" data-preset="uccello_1505_original" type="button">1505 Orijinal</button>
+        <button class="preset-btn" data-preset="zoroastro_1506_legend" type="button">Zoroastro 1506</button>
+        <button class="preset-btn" data-preset="modern_carbon_2026" type="button">Modern Karbon 2026</button>
+        <button class="preset-btn" data-preset="replica_2002_calibration" type="button">2002 Kalibrasyon</button>
+        <button class="preset-btn" data-preset="free" type="button">Serbest</button>
+      </nav>
+
+      <button id="btn-theme-desktop" class="theme-toggle-btn desktop-only" type="button" onclick="document.getElementById('btn-theme').click()">MOD · PARŞÖMEN</button>
+    </header>
+
+    <!-- Mobil Kompakt Özet Şeridi -->
+    <div class="mobile-kpi-strip" aria-label="Özet Telemetri">
+      <div class="mobile-kpi-item"><span>SÜRE</span><strong id="mob-time">0.0s</strong></div>
+      <div class="mobile-kpi-item"><span>MENZİL</span><strong id="mob-range">0 m</strong></div>
+      <div class="mobile-kpi-item"><span>L/D</span><strong id="mob-ld">0.0</strong></div>
+      <div class="mobile-kpi-item"><span>DURUM</span><strong id="mob-status">HAZIR</strong></div>
+    </div>
+
+    <!-- Sol Panel: Geometri, Fizik ve Hava Parametreleri -->
+    <aside id="panel-controls" class="side-panel panel-left" aria-label="Fizik ve Hava Parametreleri">
+      <div class="panel-header">
+        <span class="panel-title">Parametreler</span>
+        <span id="active-preset-badge" class="panel-sub-badge">1505 ORİJİNAL</span>
+        <button id="btn-close-controls" class="panel-close-mobile" type="button">KAPAT</button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Yamaç Profili -->
+        <section class="control-section">
+          <div class="section-heading">
+            <span>Yamaç &amp; Topografya</span>
+            <span class="mono">Δh</span>
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="sel-env"><span>Kalkış Yamacı</span></label>
+            <select id="sel-env" class="sim-select">
+              <option value="il_regresso_200m">Maiano / Il Regresso (200 m · Birincil)</option>
+              <option value="cave_di_maiano_124m">Cave di Maiano (124 m · Kısa Yamaç)</option>
+              <option value="arno_plain_363m">Arno Ovası / Floransa (363 m · Max)</option>
+              <option value="high_and_over_60m">High and Over, Sussex (60 m · 2002)</option>
+            </select>
+            <span id="val-env-info" class="mini-note mono">Zirve 414 m ASL · Gerçek düşüş Δh = 200 m</span>
+          </div>
+        </section>
+
+        <!-- Geometri & Kütle -->
+        <section class="control-section">
+          <div class="section-heading">
+            <span>Geometri &amp; Kütle</span>
+            <span class="mono">braccia / libbre</span>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-span">
+              <span>Kanat Açıklığı (b)</span>
+              <strong id="val-span">11.7 m (20.0 br.)</strong>
+            </label>
+            <input id="rng-span" class="sim-slider" type="range" min="7.0" max="17.5" step="0.1" value="11.7" />
+            <div class="tick-buttons">
+              <button class="tick-btn" data-span-tick="7.0" type="button">12 br·7m</button>
+              <button class="tick-btn active" data-span-tick="11.7" type="button">20 br·11.7m</button>
+              <button class="tick-btn" data-span-tick="14.0" type="button">24 br·14m</button>
+              <button class="tick-btn" data-span-tick="17.5" type="button">30 br·17.5m</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-empty-mass">
+              <span>Makine Boş Ağırlığı</span>
+              <strong id="val-empty-mass">68 kg</strong>
+            </label>
+            <input id="rng-empty-mass" class="sim-slider" type="range" min="20" max="85" step="1" value="68" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-pilot-mass">
+              <span>Pilot Ağırlığı</span>
+              <strong id="val-pilot-mass">68 kg (Σ 136 kg ≈ 401 libbre)</strong>
+            </label>
+            <input id="rng-pilot-mass" class="sim-slider" type="range" min="55" max="90" step="1" value="68" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="sel-material"><span>İskelet Malzemesi</span></label>
+            <select id="sel-material" class="sim-select">
+              <option value="spruce_1505">Köknar / Ladin (1505 · Ø68 mm)</option>
+              <option value="bamboo_reed">Doğal Kamış / Bambu (Ø60/44 mm)</option>
+              <option value="poplar_bamboo_2002">Kara Kavak + Bambu (2002 Replika)</option>
+              <option value="carbon_fiber">Karbon Fiber Boru (2026 · Ø52/47 mm)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Aerodinamik & Denge -->
+        <section class="control-section">
+          <div class="section-heading">
+            <span>Profil &amp; Denge</span>
+            <span class="mono">CoG − CoP</span>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-camber">
+              <span>Kanat Profili (Camber)</span>
+              <strong id="val-camber">0.08 · Düz Zar</strong>
+            </label>
+            <input id="rng-camber" class="sim-slider" type="range" min="0" max="1" step="0.02" value="0.08" />
+          </div>
+
+          <div class="toggle-row">
+            <span class="control-label"><span>Kuyruk Dengeleyici</span></span>
+            <button id="btn-tail-toggle" class="toggle-pill" type="button">KAPALI (Kuyruksuz)</button>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-xcg">
+              <span>Ağırlık Merkezi (x_cg)</span>
+              <strong id="val-xcg">+0.04 c (Arkada)</strong>
+            </label>
+            <input id="rng-xcg" class="sim-slider" type="range" min="-0.15" max="0.10" step="0.01" value="0.04" />
+          </div>
+        </section>
+
+        <!-- Hava & Kalkış Şartları -->
+        <section class="control-section">
+          <div class="section-heading">
+            <span>Hava &amp; Kalkış</span>
+            <span class="mono">ISA / Rüzgâr</span>
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-headwind">
+              <span>Karşı Rüzgâr</span>
+              <strong id="val-headwind">0 km/s (0.0 m/s)</strong>
+            </label>
+            <input id="rng-headwind" class="sim-slider" type="range" min="0" max="50" step="1" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-thermal">
+              <span>Termik Yükselim</span>
+              <strong id="val-thermal">0.0 m/s</strong>
+            </label>
+            <input id="rng-thermal" class="sim-slider" type="range" min="0" max="5" step="0.1" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-ridge">
+              <span>Yamaç Kaldırımı (Ridge)</span>
+              <strong id="val-ridge">0.0 m/s</strong>
+            </label>
+            <input id="rng-ridge" class="sim-slider" type="range" min="0" max="4" step="0.1" value="0" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-density">
+              <span>Hava Yoğunluğu Çarpanı</span>
+              <strong id="val-density">1.00×</strong>
+            </label>
+            <input id="rng-density" class="sim-slider" type="range" min="0.85" max="1.15" step="0.01" value="1.00" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-v0">
+              <span>Fırlatma Hızı (V₀)</span>
+              <strong id="val-v0">7.0 m/s (25 km/s)</strong>
+            </label>
+            <input id="rng-v0" class="sim-slider" type="range" min="4.0" max="14.0" step="0.5" value="7.0" />
+          </div>
+
+          <div class="control-row">
+            <label class="control-label" for="rng-gamma0">
+              <span>Fırlatma Açısı (γ₀)</span>
+              <strong id="val-gamma0">-6.0°</strong>
+            </label>
+            <input id="rng-gamma0" class="sim-slider" type="range" min="-15" max="10" step="0.5" value="-6.0" />
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Sağ Panel: Canlı Telemetri, Teşhis, Ornitopter Gücü & Göreli Maliyet -->
+    <aside id="panel-telemetry" class="side-panel panel-right" aria-label="Canlı Telemetri">
+      <div class="panel-header">
+        <span class="panel-title">Canlı Telemetri</span>
+        <span class="panel-sub-badge">RK4 · 120 Hz</span>
+        <button id="btn-close-telemetry" class="panel-close-mobile" type="button">KAPAT</button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Uçuş KPI'ları -->
+        <section class="tel-card">
+          <div class="section-heading">
+            <span>Anlık Uçuş Verisi</span>
+            <span id="tel-angles" class="mono">θ 2.0° · α 8.0°</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="k-label">L / W (Yük)</span>
+              <strong id="tel-lw" class="k-val">0.00 g</strong>
+              <span class="k-sub">Anlık kaldırma/ağırlık</span>
+            </div>
+            <div class="kpi-box">
+              <span class="k-label">L / D Oranı</span>
+              <strong id="tel-ld" class="k-val">0.00</strong>
+              <span id="tel-ld-sub" class="k-sub">Ort 0.00 · Maks 0.00</span>
+            </div>
+            <div class="kpi-box">
+              <span class="k-label">Uçuş Süresi</span>
+              <strong id="tel-time" class="k-val">0.00 s</strong>
+              <span id="tel-speed" class="k-sub">25.2 km/s</span>
+            </div>
+            <div class="kpi-box">
+              <span class="k-label">Menzil</span>
+              <strong id="tel-range" class="k-val">0.0 m</strong>
+              <span class="k-sub">AGL <span id="tel-agl">4.0 m</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Denge & Yapısal Direk -->
+        <section class="tel-card">
+          <div class="section-heading">
+            <span>Aerodinamik &amp; Yapısal Güvenlik</span>
+          </div>
+          <div class="tel-kv">
+            <span>Kanat Yükü (W/S)</span>
+            <strong id="tel-ws">58.5 N/m²</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Stall Hızı (v_stall)</span>
+            <strong id="tel-vstall">46.7 km/s</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Statik Marj (K_n)</span>
+            <span id="tel-kn" class="status-badge badge-danger">-0.040 · KARARSIZ</span>
+          </div>
+          <div class="tel-kv">
+            <span>Kök Eğilme Momenti</span>
+            <strong id="tel-mroot">1951 Nm (1g)</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Emniyet Katsayısı (SF)</span>
+            <strong id="tel-sf">1g: 0.70 · Pik: 0.70</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Direk Durumu</span>
+            <span id="tel-struct-status" class="status-badge badge-warn">1g DİREK YETERSİZ</span>
+          </div>
+        </section>
+
+        <!-- Çarpma / İniş Teşhisi (v_vert ve v_horiz AYRI) -->
+        <section id="card-impact" class="tel-card impact-card">
+          <div class="section-heading">
+            <span>Temas &amp; Biyomekanik Teşhis</span>
+            <span id="tel-imp-badge" class="status-badge badge-neutral">RAMPADA</span>
+          </div>
+          <div class="tel-kv">
+            <span>Toplam Temas Hızı</span>
+            <strong id="tel-imp-total">—</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Dikey Çöküş (v_vert)</span>
+            <strong id="tel-imp-vert">0.00 m/s</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Yatay Hız (v_horiz)</span>
+            <strong id="tel-imp-horiz">0.00 m/s</strong>
+          </div>
+          <p id="tel-imp-label" class="mini-note">Yere temas bekleniyor (flaresiz ham hız ölçülür).</p>
+          <p id="tel-flare-note" class="flare-note hidden"></p>
+        </section>
+
+        <!-- Ornitopter Kas Gücü Açığı (Yalnızca 1487'de görünür) -->
+        <section id="card-ornithopter" class="tel-card hidden">
+          <div class="section-heading">
+            <span>1487 Ornitopter Güç Açığı</span>
+            <span class="status-badge badge-danger">ELENDİ</span>
+          </div>
+          <div class="tel-kv">
+            <span>Gereken Kas Gücü</span>
+            <strong id="tel-orn-pmuscle">3837 W</strong>
+          </div>
+          <div class="tel-kv">
+            <span>İnsan Gücüne Oran</span>
+            <strong id="tel-orn-ratio">12.79× (300 W)</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Asılı Kalma (Hover)</span>
+            <strong id="tel-orn-hover">7750 W (25.8×)</strong>
+          </div>
+          <p class="mini-note">
+            Göğüs uçuş kası oranı: Uçan kuş <strong>%15–25</strong> vs insan <strong>%1–2</strong>.
+          </p>
+        </section>
+
+        <!-- Zanaat Saati & Göreli Maliyet Endeksi (Seçenek B · Zamansız) -->
+        <section class="tel-card">
+          <div class="section-heading">
+            <span>Zanaat &amp; Göreli Maliyet (Seçenek B)</span>
+            <span class="mono">Zamansız</span>
+          </div>
+          <div class="tel-kv">
+            <span>Tahmini Zanaat Emeği</span>
+            <strong id="tel-craft-hours">~434 saat</strong>
+          </div>
+          <div class="tel-kv">
+            <span>Göreli Maliyet Endeksi</span>
+            <strong id="tel-rel-cost">6.06x</strong>
+          </div>
+          <p id="tel-cost-anchor" class="mini-note">Orta sınıf otomobil mertebesi (300–600 saat el işçiliği)</p>
+          <div class="cost-bar-strip">
+            <div class="cost-pill">
+              <strong>1/400x</strong>
+              <span>3D Maket (Part 2)</span>
+            </div>
+            <div id="cost-pill-modern" class="cost-pill">
+              <strong>1x</strong>
+              <span>Modern Karbon</span>
+            </div>
+            <div id="cost-pill-1505" class="cost-pill highlight">
+              <strong>~5–6x</strong>
+              <span>1505 Müze</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1505 Kodeks Yazmaları & Kamusal Malı PDF Arşivi -->
+        <section class="tel-card" aria-label="1505 Kodeks Yazmaları ve PDF Kaynakları">
+          <div class="section-heading">
+            <span>1505 Kodeks &amp; PDF Arşivi</span>
+            <span class="mono">Public Domain</span>
+          </div>
+          <p class="mini-note">
+            Videoda geçen Leonardo yazmalarının kamusal malı dijital tıpkıbasım ve ücretsiz PDF bağlantıları:
+          </p>
+          <div class="tel-kv">
+            <span>Codice sul volo (1505)</span>
+            <a href="https://www.loc.gov/item/2021668201/" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none;font-weight:600">LOC Tam PDF ↗</a>
+          </div>
+          <div class="tel-kv">
+            <span>1893 Kritik Tıpkıbasım</span>
+            <a href="https://archive.org/details/IManoscrittiDiLeonardoDaVinci" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none;font-weight:600">Archive.org PDF ↗</a>
+          </div>
+          <div class="tel-kv">
+            <span>Codex Atlanticus (846v/858r/934r)</span>
+            <a href="https://codex-atlanticus.ambrosiana.it/" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none;font-weight:600">Ambrosiana ↗</a>
+          </div>
+          <div class="tel-kv">
+            <span>Paris Ms. B (74v-75r · 88v)</span>
+            <a href="https://archive.org/details/lesmanuscritsdel02lo" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none;font-weight:600">1883 PDF ↗</a>
+          </div>
+          <div class="tel-kv">
+            <span>Tam Seyir Notu &amp; Açık Kaynak</span>
+            <a href="/seyir/il-grande-uccello/#kodeks-arsivi" style="color:#b1abe1;text-decoration:none;font-weight:600">Seyir #06 ↗</a>
+          </div>
+          <details style="margin-top:8px;font-size:11.5px;color:#aaa6c5">
+            <summary style="cursor:pointer;color:#b1abe1;font-family:monospace">Tüm 14 Tekil Yaprak &amp; CC0 Bağlantıları</summary>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
+              <a href="https://commons.wikimedia.org/wiki/Category:Codex_on_the_Flight_of_Birds" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codice sul volo · Commons Kategori ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Codex_on_the_Flight_of_Birds_-_Folio_12_verso.png" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codice sul volo f. 12v (Nibbio) ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Codex_on_the_Flight_of_Birds_-_Folio_15_recto.png" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codice sul volo f. 15r (CoG/CoP) ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Codex_on_the_Flight_of_Birds_-_Folio_15_verso.png" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codice sul volo f. 15v (Denge) ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Codex_Atlanticus_folio_309v.png" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codex Atlanticus 846v (309v-a) ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Ambrosiana-Codice-Atlantico-Codex-Atlanticus-f-858-recto.jpg" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codex Atlanticus 858r ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Codex_Atlanticus_-_000R-934.jpg" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Codex Atlanticus 934r ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/Category:Paris_Manuscript_B" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Paris Ms. B · Commons Kategori ↗</a>
+              <a href="https://www.bibliotheque-institutdefrance.fr/" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">Institut de France Kütüphanesi ↗</a>
+              <a href="https://commons.wikimedia.org/wiki/File:UTIAS_Snowbird_ornithopter_1198.JPG" target="_blank" rel="noopener" style="color:#f5c400;text-decoration:none">UTIAS Snowbird (2010 · CC0 1.0) ↗</a>
+            </div>
+          </details>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Alt Kontrol Çubuğu -->
+    <footer class="bottom-bar" role="toolbar" aria-label="Simülasyon Kontrolleri">
+      <button id="btn-launch" class="bar-btn primary" type="button">▶ FIRLAT</button>
+      <button id="btn-reset" class="bar-btn" type="button">↺ SIFIRLA</button>
+      <span class="bar-divider desktop-only"></span>
+      <button id="btn-speed" class="bar-btn" type="button">HIZ · 1×</button>
+      <button id="btn-cam" class="bar-btn" type="button">KAM · TAKİP</button>
+      <button id="btn-vectors" class="bar-btn active desktop-only" type="button">CoG/CoP</button>
+      <button id="btn-panels-toggle" class="bar-btn active desktop-only" type="button">PANELLER</button>
+      <button id="btn-mobile-controls" class="bar-btn mobile-only" type="button">⚙ AYAR</button>
+      <button id="btn-mobile-telemetry" class="bar-btn mobile-only" type="button">📊 VERİ</button>
+    </footer>
+
+    <!-- Yükleme Ekranı -->
+    <div id="loading-overlay" class="loading-overlay">
+      <svg class="loader-emblem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" aria-hidden="true">
+        <path fill="#b1abe1" d="M541.55 1288.9 1024 324l288.78 577.56c-62.3 45.89-132.66 93.25-206.27 140L1024 866.32l-144.25 306.35c-101.34 51.71-194.1 88.67-270.17 106-24.71 5.62-47.5 9.15-68.03 10.23m887.02-155.76L1724 1724h-296.15l-209.48-444.87c76.63-46.32 147.28-95.7 210.2-145.99m-698.15 356.67L620.15 1724H324l110.06-220.13c32.62 9.26 70.87 13.64 114.01 12.7 53.56-1.15 115.18-10.17 182.35-26.76"/>
+        <path fill="#5b5ce6" d="M1506.43 1020.64c-96.86 91.89-223.63 184.87-368.81 265.89-371.9 207.5-724.74 258.35-787.45 113.45-49.92-115.35 99-320.2 349.45-503.64l-12.55 25.1C474 1077.47 365.76 1224.47 435.89 1293.87c83.79 82.9 357.63-16.17 657.55-203.7 111.46-69.68 217.11-141.51 301.59-208.53v.09c0 67.92 47.7 124.79 111.4 138.9m38.22-280.97c40.02-51.56 51.73-94.4 22.86-122.97-47.44-46.94-183.75-32.52-347.52 22.86l-7.39-14.78c244.67-83.94 440.1-81.05 485.23 23.24 20.16 46.58 7.9 107.76-30.4 176.23-21.16-47.8-67.88-81.78-122.78-84.58"/>
+        <circle cx="208.11" cy="208.11" r="208.11" fill="#f5c400" transform="matrix(-.49 0 0 .49 1639.04 779.99)"/>
+      </svg>
+      <div>IL GRANDE UCCELLO (1505) YÜKLENİYOR...</div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
